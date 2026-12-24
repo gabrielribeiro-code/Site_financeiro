@@ -1,0 +1,32 @@
+:root {
+    --marinho: #0f2349;
+    --marinho-claro: #24457f;
+    --fundo: #f5f7fa;
+    --borda: #e3e8f0;
+    --texto: #17223b;
+    --texto-suave: #56627a;
+    --verde: #12703f;
+    --vermelho: #b3352f;
+}
+body { background: var(--fundo); color: var(--texto); font-family: system-ui, sans-serif; }
+.estrutura { display: flex; min-height: 100vh; }
+.menu { width: 240px; flex-shrink: 0; background: var(--marinho); padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; }
+.marca { color: #fff; font-size: 20px; font-weight: 700; padding: 0 14px 20px; }
+.menu a, .menu span { padding: 11px 14px; border-radius: 8px; font-size: 14px; color: #fff; text-decoration: none; }
+.menu a:hover, .menu a.ativo { background: var(--marinho-claro); }
+.menu a:focus-visible { outline: 2px solid #fff; }
+.menu span { opacity: .5; }
+.conteudo { flex: 1; min-width: 0; padding: 28px; }
+h1 { font-size: 26px; font-weight: 700; }
+.texto-suave { color: var(--texto-suave); font-size: 14px; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.cartao-info { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 20px; }
+.cartao-info h2 { font-size: 13px; color: var(--texto-suave); }
+.cartao-info p { font-size: 24px; font-weight: 700; margin: 0; }
+@media (max-width: 768px) {
+    .estrutura { flex-direction: column; }
+    .menu { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .marca { width: 100%; }
+}
+.cartao-info p.valor-receita, .valor-receita { color: var(--verde); }
+.cartao-info p.valor-despesa, .valor-despesa { color: var(--vermelho); }
