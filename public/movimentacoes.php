@@ -2,10 +2,11 @@
 require __DIR__ . '/../config/conexao.php';
 require __DIR__ . '/../includes/funcoes.php';
 
-$formas = ['pix' => 'Pix', 'debito' => 'Débito', 'dinheiro' => 'Dinheiro', 'boleto' => 'Boleto', 'transferencia' => 'Transferência'];
+$formas = ['pix' => 'Pix', 'credito' => 'Crédito', 'debito' => 'Débito', 'dinheiro' => 'Dinheiro', 'boleto' => 'Boleto', 'transferencia' => 'Transferência'];
 $tipos  = ['despesa' => 'Despesa', 'receita' => 'Receita', 'transferencia' => 'Transferência entre contas'];
 $contas     = $conexao->query('SELECT id, nome FROM contas ORDER BY nome')->fetchAll();
 $categorias = $conexao->query('SELECT id, nome, tipo FROM categorias ORDER BY tipo, nome')->fetchAll();
+$cartoes = $conexao->query('SELECT id, nome FROM cartoes ORDER BY nome')->fetchAll();
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -24,34 +25,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status    = ($_POST['status'] ?? '') === 'pendente' ? 'pendente' : 'efetivada';
     $conta     = (int) ($_POST['conta_id'] ?? 0) ?: null;
     $destino   = null;
+    $cartao    = (int) ($_POST['cartao_id'] ?? 0) ?: null;
     $categoria = (int) ($_POST['categoria_id'] ?? 0) ?: null;
 
     if ($tipo === 'transferencia') {
         $destino = (int) ($_POST['conta_destino_id'] ?? 0) ?: null;
         $categoria = null;
         $forma = 'transferencia';
+    } elseif ($tipo === 'receita' || !in_array($forma, ['credito', 'debito'])) {
+        $cartao = null;
     }
+    $noCredito = $tipo === 'despesa' && $forma === 'credito';
+    if ($noCredito) $conta = null;
     $dataOk = DateTime::createFromFormat('Y-m-d', $data);
     $categoriaOk = $tipo === 'transferencia';
     foreach ($categorias as $c) {
         if ($c['id'] == $categoria && $c['tipo'] === $tipo) $categoriaOk = true;
     }
 
-    if (!isset($tipos[$tipo], $formas[$forma]) || !$dataOk || $descricao === '' || !$valor || $valor <= 0 || !$conta) {
-        $erro = 'Preencha data, descrição, conta e um valor maior que zero.';
+    if (!isset($tipos[$tipo], $formas[$forma]) || !$dataOk || $descricao === '' || !$valor || $valor <= 0 || (!$noCredito && !$conta)) {
+        $erro = 'Preencha data, descrição, conta (dispensada no crédito) e um valor maior que zero.';
     } elseif (!$categoriaOk) {
         $erro = 'Escolha uma categoria do mesmo tipo (despesa ou receita).';
-    } elseif ($tipo === 'transferencia' && (!$destino || $destino === $conta)) {
-        $erro = 'Escolha uma conta de destino diferente da origem.';
+    } elseif ($noCredito && !$cartao) {
+        $erro = 'Escolha o cartão da compra no crédito.';
+    } elseif ($tipo === 'receita' && $forma === 'credito') {
+        $erro = 'Receita não pode ser no crédito.';
+    } elseif ($tipo === 'transferencia' && ((!$destino && !$cartao) || ($destino && $cartao) || $destino === $conta)) {
+        $erro = 'Escolha um destino: outra conta OU um cartão (pagamento de fatura).';
     } else {
-        $dados = [$data, $descricao, $categoria, $tipo, $forma, $valor, $status, $conta, $destino];
+        $dados = [$data, $descricao, $categoria, $tipo, $forma, $valor, $status, $conta, $destino, $cartao];
         if ($id) {
             $sql = 'UPDATE movimentacoes SET data_movimentacao=?, descricao=?, categoria_id=?, tipo=?, forma_pagamento=?,
-                    valor=?, status=?, conta_id=?, conta_destino_id=?, cartao_id=NULL WHERE id=?';
+                    valor=?, status=?, conta_id=?, conta_destino_id=?, cartao_id=? WHERE id=?';
             $dados[] = $id;
         } else {
             $sql = 'INSERT INTO movimentacoes (data_movimentacao, descricao, categoria_id, tipo, forma_pagamento,
-                    valor, status, conta_id, conta_destino_id) VALUES (?,?,?,?,?,?,?,?,?)';
+                    valor, status, conta_id, conta_destino_id, cartao_id) VALUES (?,?,?,?,?,?,?,?,?,?)';
         }
         $conexao->prepare($sql)->execute($dados);
         header('Location: movimentacoes.php');
@@ -69,10 +79,11 @@ if (!$f && isset($_GET['editar'])) {
 }
 function marcar($atual, $valor) { return (string) $atual === (string) $valor ? 'selected' : ''; }
 
-$lista = $conexao->query('SELECT m.*, c.nome AS categoria, ct.nome AS conta
+$lista = $conexao->query('SELECT m.*, c.nome AS categoria, COALESCE(ct.nome, ca.nome) AS conta
     FROM movimentacoes m
     LEFT JOIN categorias c ON c.id = m.categoria_id
     LEFT JOIN contas ct ON ct.id = m.conta_id
+    LEFT JOIN cartoes ca ON ca.id = m.cartao_id
     ORDER BY m.data_movimentacao DESC, m.id DESC LIMIT 100')->fetchAll();
 
 $tituloPagina = 'Movimentações';
@@ -102,6 +113,10 @@ require __DIR__ . '/../includes/sidebar.php';
         <?php foreach ($contas as $c): ?><option value="<?= $c['id'] ?>" <?= marcar($f[$campo] ?? '', $c['id']) ?>><?= e($c['nome']) ?></option><?php endforeach; ?>
     </select></label>
     <?php endforeach; ?>
+    <label class="col-md-3">Cartão (crédito, débito ou fatura)<select name="cartao_id" class="form-select">
+        <option value="">Nenhum</option>
+        <?php foreach ($cartoes as $c): ?><option value="<?= $c['id'] ?>" <?= marcar($f['cartao_id'] ?? '', $c['id']) ?>><?= e($c['nome']) ?></option><?php endforeach; ?>
+    </select></label>
     <label class="col-md-3">Forma<select name="forma_pagamento" class="form-select">
         <?php foreach ($formas as $v => $n): ?><option value="<?= $v ?>" <?= marcar($f['forma_pagamento'] ?? '', $v) ?>><?= $n ?></option><?php endforeach; ?>
     </select></label>
@@ -112,6 +127,7 @@ require __DIR__ . '/../includes/sidebar.php';
     <div class="col-md-3 align-self-end"><button class="btn btn-primary w-100"><?= empty($f['id']) ? 'Adicionar' : 'Salvar alterações' ?></button></div>
 </form>
 
+<input type="search" class="form-control mb-2" data-busca placeholder="Buscar por descrição, categoria ou conta" aria-label="Buscar">
 <div class="cartao-info table-responsive"><table class="table align-middle mb-0">
     <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Conta</th><th class="text-end">Valor</th><th></th></tr>
     <?php foreach ($lista as $m): ?>

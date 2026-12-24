@@ -30,3 +30,26 @@ h1 { font-size: 26px; font-weight: 700; }
 }
 .cartao-info p.valor-receita, .valor-receita { color: var(--verde); }
 .cartao-info p.valor-despesa, .valor-despesa { color: var(--vermelho); }
+
+/* Visual moderno */
+body { background: radial-gradient(900px 500px at 90% -10%, #dfe8ff, transparent), var(--fundo); }
+.menu { background: linear-gradient(180deg, #0b1a3a, #163066); position: sticky; top: 0; height: 100vh; }
+.marca i, .menu a i { margin-right: 10px; }
+.menu a { transition: background .2s, transform .2s; }
+.menu a:hover { transform: translateX(3px); }
+.menu a.ativo { background: #2f5bd3; box-shadow: 0 6px 16px rgba(47,91,211,.45); }
+.conteudo { animation: entrar .4s ease-out; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
+.cartao-info { border-radius: 18px; box-shadow: 0 8px 24px rgba(15,35,73,.06); }
+.kpi { position: relative; transition: transform .2s; }
+.kpi:hover { transform: translateY(-3px); }
+.kpi i { position: absolute; right: 16px; top: 14px; font-size: 22px; color: #2f5bd3; }
+.kpi.verde i { color: var(--verde); } .kpi.vermelho i { color: var(--vermelho); } .kpi.ambar i { color: #a66a00; }
+.kpi.destaque { background: linear-gradient(135deg, #16306b, #2f5bd3); border: 0; }
+.cartao-info.kpi.destaque h2, .cartao-info.kpi.destaque p, .kpi.destaque i { color: #fff; }
+.grafico { position: relative; height: 280px; }
+.form-control, .form-select, .btn { border-radius: 10px; }
+.btn-primary { background: #2f5bd3; border-color: #2f5bd3; }
+.plastico { background: linear-gradient(135deg, #0b1a3a, #2f5bd3); color: #fff; border-radius: 18px; padding: 20px; }
+@media (max-width: 768px) { .menu { position: static; height: auto; } }
+@media (prefers-reduced-motion: reduce) { .conteudo { animation: none; } .menu a, .kpi { transition: none; } }
