@@ -53,3 +53,27 @@ body { background: radial-gradient(900px 500px at 90% -10%, #dfe8ff, transparent
 .plastico { background: linear-gradient(135deg, #0b1a3a, #2f5bd3); color: #fff; border-radius: 18px; padding: 20px; }
 @media (max-width: 768px) { .menu { position: static; height: auto; } }
 @media (prefers-reduced-motion: reduce) { .conteudo { animation: none; } .menu a, .kpi { transition: none; } }
+
+/* Tema escuro */
+[data-bs-theme="dark"] { --fundo: #0b1222; --borda: #243250; --texto: #e8edf8; --texto-suave: #a7b3cc; --verde: #3ddc97; --vermelho: #ff8a80; }
+[data-bs-theme="dark"] body { background: radial-gradient(900px 500px at 90% -10%, #1b2d5c, transparent), var(--fundo); color: var(--texto); }
+[data-bs-theme="dark"] .cartao-info { background: rgba(21,31,55,.85); }
+.table { --bs-table-bg: transparent; }
+.table tr { transition: background .15s; }
+.table tr:hover td { background: rgba(47,91,211,.09); }
+.ordenavel { cursor: pointer; user-select: none; }
+.ordenavel::after { content: " ↕"; opacity: .35; }
+.botao-tema { position: fixed; right: 20px; bottom: 20px; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #2f5bd3; color: #fff; font-size: 20px; box-shadow: 0 8px 20px rgba(47,91,211,.45); z-index: 20; }
+.aviso { position: fixed; top: 20px; right: 20px; background: #12703f; color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 30; animation: deslizar .3s ease-out; }
+.surgir { animation: entrar .45s ease-out backwards; }
+.conteudo { animation: none; }
+.kpi:hover, .plastico:hover { box-shadow: 0 16px 32px rgba(47,91,211,.22); }
+.plastico { position: relative; overflow: hidden; transition: transform .25s; }
+.plastico:hover { transform: translateY(-4px) rotate(-.5deg); }
+.plastico::after { content: ""; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%; background: rgba(255,255,255,.1); }
+.progress-bar { animation: encher .9s ease-out; }
+.btn { transition: transform .15s; }
+.btn:active { transform: scale(.96); }
+@keyframes deslizar { from { opacity: 0; transform: translateX(40px); } }
+@keyframes encher { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .surgir, .aviso, .progress-bar { animation: none; } .plastico, .btn { transition: none; } }
