@@ -1,2 +1,3 @@
-# Sem login: o sistema só abre no próprio computador.
+# Este computador e aparelhos da rede de casa (o site exige login)
 Require local
+Require ip 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
