@@ -4,6 +4,13 @@ SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS fincontrol CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE fincontrol;
 
+CREATE TABLE usuarios (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  senha_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
 -- Celulares autorizados a usar a API. Guarda só o hash SHA-256 do token.
 CREATE TABLE dispositivos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

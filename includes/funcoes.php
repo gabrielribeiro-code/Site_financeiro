@@ -1,5 +1,12 @@
 <?php
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
+
+// Toda página que inclui este arquivo exige login (menos a própria tela de login)
+if (basename($_SERVER['PHP_SELF']) !== 'login.php' && empty($_SESSION['usuario_id'])) {
+    header('Location: login.php');
+    exit;
+}
 
 // Escapa texto antes de mostrar na tela (evita XSS)
 function e($texto) { return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8'); }

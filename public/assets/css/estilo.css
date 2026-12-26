@@ -77,3 +77,10 @@ body { background: radial-gradient(900px 500px at 90% -10%, #dfe8ff, transparent
 @keyframes deslizar { from { opacity: 0; transform: translateX(40px); } }
 @keyframes encher { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .surgir, .aviso, .progress-bar { animation: none; } .plastico, .btn { transition: none; } }
+
+/* Tela de login */
+.tela-login { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b1a3a, #2f5bd3); }
+.tela-login .cartao-info { width: 100%; max-width: 380px; padding: 32px; text-align: center; animation: entrar .5s ease-out; }
+.tela-login label { text-align: left; }
+.tela-login h1 { margin-bottom: 4px; }
+.logo { font-size: 40px; color: #2f5bd3; }
